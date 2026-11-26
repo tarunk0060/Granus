@@ -58,9 +58,9 @@ export function ProductPrice({product}){
  return <p className="product-price"><strong>{currency.format(amount)}</strong><span> / {unit}</span></p>;
 }
 
-export function AddToCartButton({product}){
+export function AddToCartButton({product,label='Add to cart',variant=''}){
  const {addItem}=useCart();
- return <button type="button" className="btn add-cart" onClick={()=>addItem(product)}>Add to cart</button>;
+ return <button type="button" className={'btn add-cart'+(variant?' '+variant:'')} onClick={()=>addItem(product)}>{label}</button>;
 }
 
 export function CartPanel(){

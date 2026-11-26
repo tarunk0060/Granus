@@ -24,8 +24,12 @@ export default function App(){
    <Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="*" element={<Page><div className="wrap sec"><h1>Page not found</h1><Link to="/" className="link">Home</Link></div></Page>}/></Routes>
   </AnimatePresence></main>
   <CartPanel/>
-  <footer><div className="wrap fgrid"><div><div className="brand footer-brand"><img className="brand-mark" src="/images/granus-logo.png" alt="" aria-hidden="true"/><div className="logo light">GRANUS</div></div><p>Agricultural and edible oil business. [Company description to be confirmed by Granus]</p></div>
-   <div><h4>Explore</h4>{links.map(([to,l])=><Link key={to} to={to}>{l}</Link>)}</div>
-   <div><h4>Contact</h4><p>[Business address – to be added]</p><p><Phone size={14}/> [Phone – to be added]</p><p>[Email – to be added]</p><a href="https://granus.in" target="_blank" rel="noreferrer">granus.in</a></div></div>
-   <div className="copy">© {new Date().getFullYear()} Granus. All rights reserved.</div></footer></>;
+  <footer><div className="wrap"><div className="fgrid">
+   <div><div className="brand footer-brand"><img className="brand-mark" src="/images/granus-logo.png" alt="" aria-hidden="true"/><div className="logo">GRANUS</div></div>
+    <p>Naturally cold-pressed mustard oils.</p></div>
+   <div><h4>Oils</h4><Link to="/products/black-mustard-oil">Black Mustard Oil</Link><Link to="/products/yellow-mustard-oil">Yellow Mustard Oil</Link><Link to="/explore-more-products">All products</Link></div>
+   <div><h4>Learn</h4><Link to="/about">Our origin</Link><Link to="/about">Purity</Link><Link to="/explore-more-products">Journal</Link></div>
+   <div><h4>Contact</h4><Link to="/contact">Enquire now</Link><a href="https://granus.in" target="_blank" rel="noreferrer">granus.in</a><span><Phone size={13}/> [Phone – to be added]</span></div>
+  </div>
+  <div className="copy"><span>© {new Date().getFullYear()} GRANUS</span><span>Privacy · Terms</span></div></div></footer></>;
 }
