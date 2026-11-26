@@ -1,0 +1,148 @@
+import {useState,useEffect,useRef} from 'react';import {Trash2} from 'lucide-react';import {api} from '../api.js';
+
+const FIELDS=[['name','Name'],['hindiName','Hindi name'],['industry','Industry'],['tagline','Tagline'],['packaging','Packaging']];
+const SAVED=['name','hindiName','industry','tagline','packaging','description','image'];
+const BLANK={name:'',hindiName:'',industry:'',tagline:'',packaging:'',description:'',image:''};
+const show=v=>(v&&String(v).trim())||'—';
+const pick=o=>SAVED.reduce((a,k)=>(a[k]=o[k]||'',a),{});
+const slugify=s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+
+function ImageField({value,token,onChange}){
+ const [busy,setBusy]=useState(false),[err,setErr]=useState(''),ref=useRef(null);
+ async function pickFile(e){
+  const file=e.target.files&&e.target.files[0];
+  if(ref.current)ref.current.value='';
+  if(!file)return;
+  if(!/^image\//.test(file.type))return setErr('Choose an image file');
+  if(file.size>5*1024*1024)return setErr('Image must be under 5 MB');
+  setErr('');setBusy(true);
+  try{
+   const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>no(new Error('Could not read that file'));fr.readAsDataURL(file)});
+   const d=await api('/admin/upload',{method:'POST',body:{data},token});
+   onChange(d.url);
+  }catch(x){setErr(x.message||'Upload failed')}
+  finally{setBusy(false)}
+ }
+ return <div className="imgfield">
+  <span className="flabel">Image</span>
+  <div className="imgrow">
+   <Thumb src={value} big/>
+   <div className="imgbtns">
+    <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={pickFile} hidden/>
+    <div className="row sm">
+     <button type="button" className="btn sm" disabled={busy} onClick={()=>ref.current&&ref.current.click()}>{busy?'Uploading…':value?'Replace image':'Upload image'}</button>
+     {value&&!busy&&<button type="button" className="btn sm ghost" onClick={()=>{setErr('');onChange('')}}>Remove</button>}
+    </div>
+    <input className="urlin" placeholder="…or paste an image URL" value={value||''} onChange={e=>{setErr('');onChange(e.target.value)}}/>
+   </div>
+  </div>
+  {err&&<p className="err">{err}</p>}
+ </div>;
+}
+
+function Thumb({src,big}){
+ const [bad,setBad]=useState(false);
+ useEffect(()=>setBad(false),[src]);
+ return <div className={'thumb'+(big?' big':'')}>
+  {src&&!bad?<img src={src} alt="" onError={()=>setBad(true)}/>:<span>{src?'Not loading':'No image'}</span>}
+ </div>;
+}
+
+// Shared editor body for both an existing product and a new draft.
+function Editor({p,token,set}){
+ return <div className="form">
+  <ImageField value={p.image} token={token} onChange={v=>set('image',v)}/>
+  {FIELDS.map(([k,label])=><label key={k}>{label}{k==='name'&&<span className="req"> *</span>}
+   <input value={p[k]||''} onChange={e=>set(k,e.target.value)}/></label>)}
+  <label>Description<textarea rows="4" value={p.description||''} onChange={e=>set('description',e.target.value)}/></label>
+ </div>;
+}
+
+export default function Admin(){
+ const [tk,setTk]=useState(localStorage.getItem('gt')||''),[f,setF]=useState({email:'',password:''}),[err,setErr]=useState('');
+ const [enq,setEnq]=useState([]),[ps,setPs]=useState([]),[open,setOpen]=useState(''),[snap,setSnap]=useState(null),[msg,setMsg]=useState('');
+ const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false);
+ const logout=()=>{localStorage.removeItem('gt');setTk('')};
+ const load=async t=>{try{setEnq(await api('/admin/enquiries',{token:t}));setPs(await api('/products'))}catch{logout()}};
+ useEffect(()=>{tk&&load(tk)},[tk]);
+ async function login(e){e.preventDefault();try{const d=await api('/admin/login',{method:'POST',body:f});localStorage.setItem('gt',d.token);setTk(d.token);setErr('')}catch(x){setErr(x.message)}}
+
+ const edit=(id,k,v)=>setPs(ps.map(p=>p._id===id?{...p,[k]:v}:p));
+ const startEdit=p=>{setDraft(null);setSnap(p);setOpen(p._id);setMsg('')};
+ const cancel=()=>{if(snap)setPs(ps.map(p=>p._id===snap._id?snap:p));setSnap(null);setOpen('')};
+ const flash=t=>{setMsg(t);setTimeout(()=>setMsg(m=>m===t?'':m),2800)};
+
+ async function save(p){
+  if(!String(p.name||'').trim())return alert('Name is required');
+  setBusy(true);
+  try{
+   const d=await api('/admin/products/'+p._id,{method:'PUT',body:pick(p),token:tk});
+   setPs(ps.map(x=>x._id===d._id?d:x));setSnap(null);setOpen('');flash('Saved '+d.name);
+  }catch(x){alert(x.message)}finally{setBusy(false)}
+ }
+ async function create(){
+  const name=String(draft.name||'').trim();
+  if(!name)return alert('Name is required');
+  setBusy(true);
+  try{
+   const body={...pick(draft),name,slug:slugify(name)||'product-'+Date.now(),order:(ps.reduce((m,p)=>Math.max(m,p.order||0),0))+1,featured:false};
+   const d=await api('/admin/products',{method:'POST',body,token:tk});
+   setPs([...ps,d]);setDraft(null);flash('Added '+d.name);
+  }catch(x){alert(x.message)}finally{setBusy(false)}
+ }
+ async function remove(p){
+  if(!window.confirm('Delete “'+p.name+'” permanently? This cannot be undone.'))return;
+  setBusy(true);
+  try{
+   await api('/admin/products/'+p._id,{method:'DELETE',token:tk});
+   setPs(ps.filter(x=>x._id!==p._id));setSnap(null);setOpen('');flash('Deleted '+p.name);
+  }catch(x){alert(x.message)}finally{setBusy(false)}
+ }
+
+ if(!tk)return <form className="form login" onSubmit={login}><h2>Granus Admin</h2><label>Email<input value={f.email} onChange={e=>setF({...f,email:e.target.value})}/></label>
+  <label>Password<input type="password" value={f.password} onChange={e=>setF({...f,password:e.target.value})}/></label><button className="btn">Log in</button>{err&&<p className="err">{err}</p>}</form>;
+
+ return <div className="wrap sec"><div className="head"><h1>Admin</h1><button className="btn ghost" onClick={logout}>Log out</button></div>
+ <h2>Enquiries ({enq.length})</h2><div className="scroll"><table className="specs"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Product</th><th>Message</th><th></th></tr></thead><tbody>
+ {enq.map(e=><tr key={e._id}><td>{new Date(e.createdAt).toLocaleDateString()}</td><td>{e.name}</td><td>{e.email}<br/>{e.phone}</td><td>{e.product}</td><td>{e.message}</td>
+ <td><button onClick={async()=>{await api('/admin/enquiries/'+e._id,{method:'DELETE',token:tk});load(tk)}}>Delete</button></td></tr>)}</tbody></table></div>
+
+ <div className="head"><h2>Products ({ps.length})</h2><div className="row sm">{msg&&<span className="ok">{msg}</span>}
+  <button className="btn sm" disabled={!!open||!!draft} onClick={()=>{setDraft({...BLANK});setMsg('')}}>+ Add product</button></div></div>
+
+ <div className="pgrid">
+  {draft&&<article className="pcard editing">
+   <header className="pcard-h"><div><h3>New product</h3><span className="hi">Not saved yet</span></div>
+    <div className="row sm"><button className="btn sm" disabled={busy} onClick={create}>{busy?'Saving…':'Create'}</button>
+     <button className="btn sm ghost" disabled={busy} onClick={()=>setDraft(null)}>Cancel</button></div></header>
+   <Editor p={draft} token={tk} set={(k,v)=>setDraft({...draft,[k]:v})}/>
+  </article>}
+
+  {ps.map(p=>{
+  const on=open===p._id;
+  return <article key={p._id} className={'pcard'+(on?' editing':'')}>
+   <header className="pcard-h">
+    <div><h3>{p.name}</h3>{p.hindiName&&<span className="hi">{p.hindiName}</span>}</div>
+    {on
+     ?<div className="row sm"><button className="btn sm" disabled={busy} onClick={()=>save(p)}>{busy?'Saving…':'Save'}</button><button className="btn sm ghost" disabled={busy} onClick={cancel}>Cancel</button></div>
+     :<button className="btn sm ghost" disabled={!!open||!!draft} onClick={()=>startEdit(p)}>Edit</button>}
+   </header>
+
+   {on
+    ?<>
+      <Editor p={p} token={tk} set={(k,v)=>edit(p._id,k,v)}/>
+      <footer className="pcard-foot"><span className="slug">/{p.slug}</span>
+       <button className="btn sm danger" disabled={busy} onClick={()=>remove(p)}><Trash2 size={14}/>Delete product</button></footer>
+     </>
+    :<div className="prow">
+      <Thumb src={p.image}/>
+      <div className="pinfo">
+       <p><b>Industry</b> {show(p.industry)}</p>
+       <p><b>Tagline</b> {show(p.tagline)}</p>
+       <p><b>Packaging</b> {show(p.packaging)}</p>
+       <p><b>Description</b> {show(p.description)}</p>
+      </div>
+     </div>}
+  </article>;
+ })}</div></div>;
+}
