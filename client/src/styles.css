@@ -37,9 +37,11 @@ h1 em,h2 em,h3 em,.i{font-style:italic;color:var(--mustard)}
 
 /* ── Layout ───────────────────────────────────────────────────────────── */
 .wrap{max-width:1200px;margin:auto;padding:0 32px}
+.wrap.wide{max-width:1560px}
 .narrow{max-width:720px}
 .c{text-align:center}.c p{margin-left:auto;margin-right:auto}
 .sec{padding:var(--sp) 0}
+.sec.fit{padding:clamp(44px,6vh,86px) 0}
 main>div>section:first-child{padding-top:clamp(28px,3vw,44px)}
 .cream{background:var(--cream)}
 .beige{background:var(--parchment)}
@@ -107,6 +109,9 @@ nav a:not(.btn).active::after{content:"";display:block;width:5px;height:5px;bord
  background:radial-gradient(60% 55% at 52% 45%,var(--hay),var(--wheat) 55%,transparent 72%)}
 .archimg{position:relative;border-radius:var(--arch);overflow:hidden;aspect-ratio:1/1.08}
 .archimg img{width:100%;height:100%;object-fit:cover}
+/* Hero shot is landscape in a portrait arch: bias the crop right, where the
+   bottle, carton and flowers sit, rather than onto the empty wall at left. */
+.hero2art .archimg img{object-position:100% center}
 .inset{position:absolute;left:4%;bottom:-6%;width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid var(--cream)}
 .inset img{width:100%;height:100%;object-fit:cover}
 
@@ -116,27 +121,81 @@ nav a:not(.btn).active::after{content:"";display:block;width:5px;height:5px;bord
 .intro .col2{padding-top:clamp(6px,2vw,34px)}
 
 /* ── Home · the two oils ──────────────────────────────────────────────── */
-.oilgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3vw,34px);margin-top:50px}
-.oilcard{position:relative;border-radius:var(--arch);overflow:hidden;background:var(--parchment);display:flex;flex-direction:column}
-.oilcard.deep{background:var(--olive)}
-.shotwrap{position:relative}
-.oilcard .shot{display:block;aspect-ratio:1/.92;overflow:hidden}
-.oilcard .shot img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
-.oilcard:hover .shot img{transform:scale(1.04)}
-.oilcard .coin{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);width:104px;aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid var(--parchment);z-index:1}
-.oilcard.deep .coin{border-color:var(--olive)}
-.oilcard .coin img{width:100%;height:100%;object-fit:cover}
-.oilbody{padding:52px clamp(22px,3vw,34px) 22px;text-align:center;flex:1}
-.oilbody h3{font-size:clamp(1.5rem,2.2vw,1.95rem);margin:0 0 .2em}
-.oilcard.deep h3{color:var(--cream)}
-.oilbody .tag{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.05rem;color:var(--stone);margin:0}
-.oilcard.deep .tag{color:var(--sage)}
-.attrs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0;padding:0;list-style:none;font-size:.72rem;color:var(--stone)}
-.oilcard.deep .attrs{color:var(--faded)}
-.attrs li+li::before{content:"·";margin-right:8px;color:var(--mustard)}
-.pricebar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px clamp(18px,2.4vw,26px);background:var(--straw)}
-.oilcard.deep .pricebar{background:var(--olive-dark)}
-.oilcard.deep .pricebar .product-price{color:var(--cream)}
+/* Centrepiece: both oils share one olive arch stage, with each oil's details
+   flanking it. The stage is sized from viewport HEIGHT so the whole section —
+   heading, stage and footer — stays on one screen. */
+.duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;
+ gap:clamp(24px,4vw,72px);width:100%;max-width:1520px;
+ margin:clamp(18px,2.6vh,38px) auto 0;text-align:left}
+
+/* ── the backdrop arch ── */
+/* Spans the heading and the grid, so the columns sit partly over it. Its
+   bottom edge is .duowrap's bottom, which is also where the bottles stand. */
+/* --stage is the bottles' height; --reserve is the width the arch and the
+   centre grid column share, so the arch stops where the side text begins. */
+.duowrap{position:relative;
+ --stage:clamp(300px,50vh,600px);
+ --reserve:clamp(360px,62vh,740px);
+ /* Drops the heading clear of the arch's curved shoulders. */
+ padding-top:clamp(28px,4.5vh,70px)}
+.duowrap .eyebrow{color:var(--sage)}
+/* Kept inside the arch, so it never runs cream-on-cream past its edge. */
+.duowrap h2{color:var(--cream);max-width:min(100%,calc(var(--reserve) - 48px));
+ margin-left:auto;margin-right:auto}
+.duowrap h2 em{color:var(--hay)}
+.duobg{position:absolute;left:50%;translate:-50% 0;top:-2%;bottom:0;
+ width:min(calc(var(--reserve) + clamp(16px,2.8vw,48px)),96%);pointer-events:none}
+.arch{position:absolute;inset:0;border-radius:var(--arch);
+ background:radial-gradient(118% 84% at 50% 26%,#5C6743,var(--olive) 70%)}
+.archline{position:absolute;inset:-2.4%;border:1px solid rgba(199,164,67,.45);
+ border-radius:var(--arch)}
+.dais{position:absolute;left:50%;translate:-50% 0;bottom:-6.5%;
+ width:112%;height:13%;border-radius:50%;background:var(--parchment);
+ box-shadow:0 20px 34px -24px rgba(43,46,32,.5)}
+
+/* ── the bottles ── */
+.duostage{position:relative;flex:none;width:var(--reserve);height:var(--stage)}
+.bottles{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:1%}
+.bottles a{display:block;height:80%}
+.bottles img{width:auto;height:100%;object-fit:contain;
+ filter:drop-shadow(0 16px 22px rgba(18,22,10,.45));
+ transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.bottles a:hover img{transform:translateY(-10px)}
+
+/* ── the two flanking columns ── */
+.duoside{display:flex;flex-direction:column;gap:clamp(9px,1.2vh,16px)}
+.duoside.l{align-items:flex-end;text-align:right}
+.duoside.r{align-items:flex-start;text-align:left}
+.badge{border:1px solid currentColor;border-radius:999px;padding:6px 16px;
+ font-size:.68rem;font-weight:600;letter-spacing:.06em;white-space:nowrap;color:var(--moss)}
+.duoside h3{font-size:clamp(1.5rem,2.5vw,2.6rem);line-height:1.04;margin:0}
+.duoside h3 a{color:var(--olive)}
+.duoside h3 em{display:block}
+.duoside .tag{font-family:'Instrument Serif',serif;font-style:italic;color:var(--stone);
+ margin:0;font-size:clamp(.98rem,1.2vw,1.2rem)}
+.points{list-style:none;margin:0;padding:clamp(10px,1.3vh,16px) 0;width:100%;
+ display:flex;flex-direction:column;gap:clamp(7px,.9vh,11px);
+ font-size:.84rem;color:var(--stone);
+ border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.duoside.l .points{align-items:flex-end}
+.points li{display:flex;align-items:baseline;gap:10px}
+.points li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;
+ background:var(--mustard);transform:translateY(-2px)}
+.duoside .product-price{margin:0;color:var(--olive-dark)}
+.duoside .product-price span{color:inherit;opacity:.6}
+.duoside .add-cart{width:100%}
+.duoside .btn.pill{background:var(--olive);border-color:var(--olive);color:var(--cream)}
+.duoside .btn.pill:hover{background:var(--olive-dark);border-color:var(--olive-dark);color:var(--cream)}
+
+/* ── shared footer row ── */
+/* Clears the dais, which hangs ~6.5% of the arch's height below .duowrap. */
+.duofoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+ gap:clamp(14px,2vw,32px);margin-top:clamp(48px,7.5vh,96px)}
+.duofoot ul{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0;
+ gap:clamp(14px,2vw,28px);font-size:.82rem;color:var(--stone)}
+.duofoot li{display:flex;align-items:baseline;gap:9px}
+.duofoot li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;
+ background:var(--mustard);transform:translateY(-2px)}
 
 /* ── Home · benefits ──────────────────────────────────────────────────── */
 .benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(22px,3vw,44px);margin-top:54px}
@@ -191,8 +250,23 @@ nav a:not(.btn).active::after{content:"";display:block;width:5px;height:5px;bord
 .who span{font-size:.72rem;color:var(--stone)}
 
 /* ── Home · closing CTA ───────────────────────────────────────────────── */
-.cta{background:var(--olive-dark);color:var(--cream);border-radius:var(--r-lg);padding:clamp(54px,7vw,96px) 24px;text-align:center;position:relative;overflow:hidden}
-.cta::after{content:"";position:absolute;right:-6%;bottom:-40%;width:48%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(199,164,67,.3),transparent 65%)}
+/* Closing CTA sits on a mustard field photo, dimmed so cream type stays legible.
+   Photo: Pexels 185670 by saurav sen — Pexels licence, free for commercial use. */
+.cta{background:var(--olive-dark);
+ color:var(--cream);border-radius:var(--r-lg);padding:clamp(54px,7vw,96px) 24px;text-align:center;position:relative;overflow:hidden}
+/* Photo and scrim both live on ::before, so hovering can push the field in and
+   brighten it without the headline or button moving with it. */
+.cta::before{content:"";position:absolute;inset:0;
+ background:linear-gradient(rgba(42,48,28,.84),rgba(42,48,28,.72)),
+  url('/images/mustard-field-cta.jpg') center/cover no-repeat;
+ transition:transform 1.4s cubic-bezier(.2,.7,.2,1),filter .8s ease}
+.cta:hover::before{transform:scale(1.06);filter:saturate(1.12) brightness(1.07)}
+.cta>*{position:relative;z-index:1}
+/* The mustard glow swells slightly behind everything. */
+.cta::after{content:"";position:absolute;right:-6%;bottom:-40%;width:48%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,rgba(199,164,67,.3),transparent 65%);opacity:.85;
+ transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
+.cta:hover::after{transform:scale(1.2);opacity:1}
 .cta h2{color:var(--cream);max-width:16ch;margin:0 auto .7em;position:relative}
 .cta .eyebrow{color:var(--sage)}
 
@@ -201,6 +275,8 @@ nav a:not(.btn).active::after{content:"";display:block;width:5px;height:5px;bord
 .heroin{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(40px,6vw,76px);align-items:center}
 .flip .heroimg{order:-1}
 .imgbox img,.heroimg img,.ph{width:100%;aspect-ratio:1/1.08;object-fit:cover;border-radius:var(--arch)}
+/* Clip the product hero so its image can drift inside the arch. */
+.heroimg{position:relative;overflow:hidden;border-radius:var(--arch);aspect-ratio:1/1.08}
 .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--parchment);color:var(--olive);text-align:center;padding:20px;font-family:'Instrument Serif',serif;font-size:1.7rem}
 .ph small{font:500 .72rem Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--stone)}
 .hiname{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.45rem;color:var(--stone);margin:-.5em 0 .7em}
@@ -277,25 +353,75 @@ footer h4{color:var(--moss);margin:0 0 14px;font-family:Manrope,sans-serif;font-
 .copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0;margin-top:56px;border-top:1px solid var(--line);font-size:.75rem;color:var(--stone)}
 
 /* ── Admin ────────────────────────────────────────────────────────────── */
-.login{max-width:380px;margin:12vh auto;padding:0 32px}
-.login h2{text-align:center;margin-bottom:.8em}
-.adm{border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
-.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
-.pcard{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:22px;display:grid;gap:16px;align-content:start}
-.pcard.editing{border-color:var(--mustard)}
+/* The panel borrows the site's shell: floating pill bar, arch motif, paper
+   cards on cream, serif headings with a mustard italic. */
+.admpage{min-height:100vh;background:var(--cream)}
+
+/* Login: one card centred on the page, with the olive arch behind it. */
+.admlogin{position:relative;min-height:100vh;display:grid;place-items:center;padding:40px 24px}
+.admarch{position:absolute;left:50%;translate:-50% 0;top:8%;width:min(520px,86vw);height:58%;
+ border-radius:var(--arch);background:radial-gradient(118% 84% at 50% 26%,#5C6743,var(--olive) 70%);
+ opacity:.14;pointer-events:none}
+.admcard{position:relative;width:min(400px,100%);background:var(--paper);
+ border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(26px,4vw,40px);
+ box-shadow:0 30px 60px -40px rgba(43,46,32,.45)}
+.admcard .brand{margin-bottom:22px}
+.admcard .eyebrow{margin-bottom:.7em}
+.admcard h2{font-size:1.9rem;margin:0 0 .7em}
+.admcard .btn{width:100%;justify-content:center;margin-top:4px}
+
+/* Top bar — the public site's floating nav, minus the links. */
+.admbar{position:sticky;top:0;z-index:20;padding:16px 20px 8px;
+ background:linear-gradient(var(--cream) 62%,transparent)}
+.admbar-in{display:flex;align-items:center;justify-content:space-between;gap:18px;
+ background:var(--paper);border:1px solid var(--line);border-radius:999px;
+ padding:12px 14px 12px 22px;box-shadow:0 18px 40px -32px rgba(43,46,32,.5)}
+.admtag{font-size:.64rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+ color:var(--moss);border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin-left:12px}
+.admmain{padding-top:clamp(26px,4vh,48px)}
+
+/* Intro line and the two counters. */
+.admintro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+ gap:24px;margin-bottom:clamp(30px,5vh,56px)}
+.admintro h1{font-size:clamp(2.1rem,4vw,3rem);margin:0}
+.stats{display:flex;gap:14px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+ padding:14px 26px;text-align:center;min-width:112px}
+.stat b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:2rem;
+ line-height:1;color:var(--olive);font-variant-numeric:lining-nums tabular-nums}
+.stat span{font-size:.64rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--stone)}
+
+.admsec{margin-bottom:clamp(36px,6vh,68px)}
+.admsec .head{margin-bottom:22px}
+.admsec .head h2{margin:0;font-size:clamp(1.5rem,2.4vw,2.1rem)}
+.admsec .eyebrow{margin-bottom:.5em}
+.empty{color:var(--stone);font-size:.92rem;background:var(--paper);border:1px dashed var(--line);
+ border-radius:var(--r);padding:26px;margin:0;max-width:none;text-align:center}
+.admtable{background:var(--paper);border:1px solid var(--line);border-radius:var(--r)}
+.admtable table{min-width:720px}
+.admtable th,.admtable td{padding:14px 18px}
+.admtable tbody tr:last-child td{border-bottom:0}
+
+/* Product cards */
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pcard{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper);padding:24px;
+ display:grid;gap:16px;align-content:start;box-shadow:0 18px 40px -34px rgba(43,46,32,.4)}
+.pcard.editing{border-color:var(--mustard);box-shadow:0 20px 44px -30px rgba(199,164,67,.5)}
 .pcard-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-.pcard-h h3{margin:0;font-size:1.35rem;line-height:1.2}
+.pcard-h h3{margin:0;font-size:1.35rem;line-height:1.2;color:var(--olive)}
 .pcard-h .hi{color:var(--stone);font-size:.9rem}
 .row.sm{gap:8px;align-items:center}
 .pcard-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
- background:#F6EDE7;border-top:1px solid #E4CDC2;margin:0 -22px -22px;padding:14px 22px 18px;border-radius:0 0 var(--r) var(--r)}
+ background:#F6EDE7;border-top:1px solid #E4CDC2;margin:0 -24px -24px;padding:14px 24px 18px;
+ border-radius:0 0 var(--r-lg) var(--r-lg)}
 .pcard-foot .slug{font-size:.76rem;color:var(--stone)}
 .btn.danger{background:var(--clay);color:#fff;border-color:var(--clay)}
 .btn.danger:hover{background:#86422c;border-color:#86422c;color:#fff}
 .btn.danger:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
 .req{color:var(--clay)}
 .prow{display:flex;gap:16px;align-items:flex-start}
-.thumb{width:116px;height:88px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--parchment);display:grid;place-items:center;overflow:hidden}
+.thumb{width:116px;height:88px;flex:none;border:1px solid var(--line);border-radius:12px;
+ background:var(--parchment);display:grid;place-items:center;overflow:hidden}
 .thumb.big{width:150px;height:112px}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .thumb span{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--stone);text-align:center;padding:4px}
@@ -313,6 +439,14 @@ footer h4{color:var(--moss);margin:0 0 14px;font-family:Manrope,sans-serif;font-
 
 /* ── Responsive ───────────────────────────────────────────────────────── */
 @media(max-width:1150px){
+ /* Stacked: stage on its own row, the two columns beneath it. The arch has to
+    shrink with --reserve or it would run out past the text. */
+ .duowrap{--stage:clamp(280px,40vh,440px);--reserve:min(480px,84%)}
+ .duo{grid-template-columns:1fr 1fr;justify-items:center;gap:clamp(18px,3vw,38px);align-items:start}
+ .duostage{grid-column:1/-1;grid-row:1;width:100%;max-width:var(--reserve);justify-self:center}
+ .duoside.l,.duoside.r{align-items:flex-start;text-align:left;width:100%;max-width:340px}
+ .duoside.l .points{align-items:flex-start}
+ .duowrap h2{max-width:100%}
  .nav .burger{display:block}
  .nav nav{display:none;position:absolute;top:84px;left:16px;right:16px;background:var(--cream);border:1px solid var(--line);border-radius:var(--r);
   flex-direction:column;align-items:flex-start;gap:18px;padding:24px 26px;box-shadow:0 20px 50px -30px rgba(43,46,32,.6)}
@@ -324,9 +458,13 @@ footer h4{color:var(--moss);margin:0 0 14px;font-family:Manrope,sans-serif;font-
  .photorow .photo:last-child{display:none}
  .fgrid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:900px){.pgrid{grid-template-columns:1fr}}
+@media(max-width:900px){.pgrid{grid-template-columns:1fr}
+ .admintro{align-items:flex-start}
+ .admbar-in{padding-left:16px}
+ .admtag{margin-left:8px}}
 @media(max-width:860px){
- .hero2in,.heroin,.split,.intro,.story,.oilgrid,.inout,.fgrid{grid-template-columns:1fr}
+ .hero2in,.heroin,.split,.intro,.story,.duo,.inout,.fgrid{grid-template-columns:1fr}
+ .duoside.l,.duoside.r{max-width:none}
  .benefits,.numcards,.quotes,.photorow{grid-template-columns:1fr}
  .photorow .photo:last-child{display:flex}
  .statrow,.steps{grid-template-columns:repeat(2,auto);gap:22px}
@@ -335,3 +473,16 @@ footer h4{color:var(--moss);margin:0 0 14px;font-family:Manrope,sans-serif;font-
  .nav .navin{padding-left:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto}}
+
+/* ── Scroll motion ────────────────────────────────────────────────────── */
+/* Reading-progress rule, above the sticky nav (z-index 20). */
+.scrollbar{position:fixed;top:0;left:0;right:0;height:2px;z-index:30;
+ background:var(--mustard);transform-origin:0 50%;pointer-events:none}
+/* Parallax images run taller than their frame so the drift never shows an edge.
+   Declared last, and as img.pimg, to outrank .photo img / .archimg img. */
+img.pimg{position:absolute;left:0;top:-10%;width:100%;height:120%;
+ aspect-ratio:auto;border-radius:0;object-fit:cover;will-change:transform}
+@media (prefers-reduced-motion:reduce){
+ .scrollbar{display:none}
+ img.pimg{position:static;top:0;height:100%;transform:none}
+}

@@ -1,10 +1,10 @@
 import {Link} from 'react-router-dom';
 import {Leaf,Droplets,Sun,Tag} from 'lucide-react';
 import {Helmet} from '../seo.js';
-import {Page,Reveal,Stagger,Item,useProducts} from '../components/Bits.jsx';
+import {Page,Reveal,Stagger,Item,ParallaxImg,useProducts} from '../components/Bits.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import {getProductImage} from '../data/products.js';
-import {AddToCartButton,ProductPrice} from '../components/Cart.jsx';
+import {AddToCartButton,ProductPrice,useCart} from '../components/Cart.jsx';
 
 const CALENDAR=[['Oct','Sown'],['Feb','In bloom'],['Mar','Harvested'],['Year-round','Pressed fresh']];
 const BENEFITS=[
@@ -28,12 +28,37 @@ const QUOTES=[
  ['“Mild, clean and so beautifully packaged. The yellow oil is perfect for everyday cooking.”','Farhan G.','Hyderabad'],
  ['“Natural, pure and honest — exactly what it claims to be. Rare these days.”','Deepa N.','Chennai'],
 ];
-const ATTRS={'black-mustard-oil':['Sharp aroma','Deep amber','1 Litre'],'yellow-mustard-oil':['Mild & nutty','Bright gold','1 Litre']};
+// Per-oil card dressing for the home "two oils" stage cards.
+// Stage cards show the packaging shot in an arch window; everywhere else still
+// resolves through getProductImage().
+const CARD={
+ 'black-mustard-oil':{badge:'Bestseller',cut:'/images/black-mustard-oil-bottle.webp',
+  points:['Cold-pressed · Kachi Ghani','Sharp aroma, deep amber','1 litre · Product of India']},
+ 'yellow-mustard-oil':{badge:'Everyday',cut:'/images/yellow-mustard-oil-bottle.webp',
+  points:['Cold-pressed · Kachi Ghani','Mild & nutty, bright gold','1 litre · Product of India']},
+};
+const DUO_FACTS=['Single ingredient','Lab tested','Free delivery over ₹499'];
+
+// One flanking column of the centrepiece. Rendered either side of the stage,
+// mirrored by the .l / .r classes.
+function side(p){
+ const c=CARD[p.slug]||{};
+ const [first,...rest]=p.name.split(' ');
+ return <>
+  {c.badge&&<span className="badge">{c.badge}</span>}
+  <h3><Link to={'/products/'+p.slug}>{first}<em>{rest.join(' ')}</em></Link></h3>
+  <p className="tag">{p.tagline}</p>
+  {c.points&&<ul className="points">{c.points.map(x=><li key={x}>{x}</li>)}</ul>}
+  <ProductPrice product={p}/>
+  <AddToCartButton product={p} label="Add to basket" variant="pill"/>
+ </>;
+}
 
 export default function Home(){
  const [ps]=useProducts();
  const black=ps.find(p=>p.slug==='black-mustard-oil'),yellow=ps.find(p=>p.slug==='yellow-mustard-oil');
- const oils=[black,yellow].filter(Boolean),more=ps.filter(p=>!p.featured);
+ const oils=[yellow,black].filter(Boolean),more=ps.filter(p=>!p.featured);
+ const {addItem}=useCart();
  Helmet('Granus | Cold-pressed black & yellow mustard oil','Naturally cold-pressed mustard oil — grown slow, pressed pure.');
 
  return <Page>
@@ -49,7 +74,7 @@ export default function Home(){
    <div className="statrow">{CALENDAR.map(([k,v])=><div key={v}><b>{k}</b><span>{v}</span></div>)}</div>
   </Reveal>
   <Reveal className="hero2art" delay={.12}>
-   <div className="archimg"><img src={getProductImage(yellow)||'/images/yellow-mustard-oil.png'} alt="Granus cold-pressed mustard oil"/></div>
+   <div className="archimg"><ParallaxImg src="/images/yellow-mustard-oil-card.jpg" alt="Granus cold-pressed yellow mustard oil with seeds and carton" amount={6}/></div>
    <div className="inset"><img src={getProductImage(more[1])||'/images/mustard-seeds.jpg'} alt="Mustard seeds"/></div>
   </Reveal>
  </div></section>
@@ -62,20 +87,31 @@ export default function Home(){
  </div></section>
 
  {/* ── The two oils ─────────────────────────────────────────────────── */}
- <section className="sec"><div className="wrap c">
-  <Reveal><span className="eyebrow">Two seeds, two oils</span><h2>Every oil begins <em>as a seed.</em></h2></Reveal>
-  <Stagger className="oilgrid" gap={.14}>{oils.map((p,i)=><Item el="article" key={p.slug} className={'oilcard'+(i===0?' deep':'')}>
-   <div className="shotwrap">
-    <Link to={'/products/'+p.slug} className="shot"><img src={getProductImage(p)} alt={p.name+' by Granus'}/></Link>
-    <span className="coin"><img src={getProductImage(more[1])||'/images/mustard-seeds.jpg'} alt=""/></span>
+ <section className="sec fit"><div className="wrap wide c">
+  {/* The arch is a backdrop for the whole block, so it can run up behind the
+      heading and out behind the inner edge of each column. It is first in the
+      DOM, which is what puts it behind everything without any z-index. */}
+  <div className="duowrap">
+   <span className="duobg" aria-hidden="true">
+    <span className="archline"/><span className="arch"/><span className="dais"/>
+   </span>
+   <Reveal><span className="eyebrow">Two seeds, two oils</span><h2>Every oil begins <em>as a seed.</em></h2></Reveal>
+   <div className="duo">
+    {oils[0]&&<Reveal className="duoside l" delay={.06}>{side(oils[0])}</Reveal>}
+    <Reveal className="duostage" delay={.14}>
+     <div className="bottles">{oils.map(p=>
+      <Link key={p.slug} to={'/products/'+p.slug} aria-label={p.name}>
+       <img src={(CARD[p.slug]||{}).cut||getProductImage(p)} alt={p.name+' bottle and carton by Granus'}/>
+      </Link>)}</div>
+    </Reveal>
+    {oils[1]&&<Reveal className="duoside r" delay={.06}>{side(oils[1])}</Reveal>}
    </div>
-   <div className="oilbody">
-    <h3><Link to={'/products/'+p.slug}>{p.name}</Link></h3>
-    <p className="tag">{p.tagline}</p>
-    <ul className="attrs">{(ATTRS[p.slug]||[]).map(a=><li key={a}>{a}</li>)}</ul>
-   </div>
-   <div className="pricebar"><ProductPrice product={p}/><AddToCartButton product={p} label="Add to basket" variant="gold"/></div>
-  </Item>)}</Stagger>
+  </div>
+  <Reveal className="duofoot" delay={.2}>
+   <ul>{DUO_FACTS.map(f=><li key={f}>{f}</li>)}</ul>
+   {oils.length>1&&<button type="button" className="btn ghost"
+    onClick={()=>oils.forEach(addItem)}>Add both to basket →</button>}
+  </Reveal>
  </div></section>
 
  {/* ── Benefits + story (olive band) ────────────────────────────────── */}
@@ -84,7 +120,7 @@ export default function Home(){
   <Stagger className="benefits">{BENEFITS.map(([I,t,d])=><Item key={t}><I size={26}/><h3>{t}</h3><p>{d}</p></Item>)}</Stagger>
 
   <div className="story">
-   <Reveal className="archimg"><img src="/images/mustard-flowers.jpg" alt="Mustard flowers in bloom"/></Reveal>
+   <Reveal className="archimg"><ParallaxImg src="/images/pexels-the-ahnafpiash-10916578.jpg" alt="Mustard flowers in bloom" amount={8}/></Reveal>
    <Reveal delay={.1}><span className="eyebrow">Our story</span><h2>From flower <em>to flask.</em></h2>
     <p>Each winter, India’s fields turn gold with mustard flowers. We wait for the seed to ripen fully, dry it under the sun, and press it the way it has been pressed for generations — slowly, and with care.</p>
     <div className="steps">{STEPS.map(([k,v])=><div key={k}><b>{k}</b><span>{v}</span></div>)}</div>
@@ -110,9 +146,9 @@ export default function Home(){
  {/* ── Photo row ────────────────────────────────────────────────────── */}
  <section className="sec"><div className="wrap">
   <Stagger className="photorow" gap={.1}>
-   <Item className="photo"><img src="/images/mustard-field.jpg" alt="Mustard flowers in a field at first light"/><span className="cap">Morning light on the fields</span></Item>
-   <Item className="photo tall"><img src="/images/mustard-oil-lifestyle.jpg" alt="Granus cold-pressed mustard oil beside a bowl of seeds"/></Item>
-   <Item className="photo"><img src="/images/honest-meal.jpg" alt="Roti, sabzi and dal served on a steel thali"/><span className="cap">A simple, honest meal</span></Item>
+   <Item className="photo"><ParallaxImg src="/images/mustard-field.jpg" alt="Mustard flowers in a field at first light" amount={6}/><span className="cap">Morning light on the fields</span></Item>
+   <Item className="photo tall"><ParallaxImg src="/images/pexels-anna-pou-9346161.jpg" alt="Cooking fresh roti on a home gas stove" amount={9}/></Item>
+   <Item className="photo"><ParallaxImg src="/images/honest-meal.jpg" alt="Roti, sabzi and dal served on a steel thali" amount={6}/><span className="cap">A simple, honest meal</span></Item>
   </Stagger>
  </div></section>
 

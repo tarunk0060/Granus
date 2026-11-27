@@ -1,5 +1,5 @@
-import {useState,useEffect} from 'react';
-import {motion,useReducedMotion} from 'framer-motion';
+import {useState,useEffect,useRef} from 'react';
+import {motion,useReducedMotion,useScroll,useSpring,useTransform} from 'framer-motion';
 import {api} from '../api.js';
 import {STATIC_PRODUCTS,getProductImage} from '../data/products.js';
 
@@ -40,6 +40,32 @@ export function Item({children,className,el='div'}){
  const C=el==='article'?motion.article:el==='span'?motion.span:motion.div;
  return <C className={className}
   variants={{hide:{opacity:0,y:still?0:22},show:{opacity:1,y:0,transition:{duration:.75,ease:EASE}}}}>{children}</C>;
+}
+
+// Thin mustard rule across the top that fills as the page scrolls. Rendered
+// once in App.jsx, so every route gets it.
+export function ScrollProgress(){
+ const still=useReducedMotion();
+ const {scrollYProgress}=useScroll();
+ const scaleX=useSpring(scrollYProgress,{stiffness:120,damping:30,restDelta:.001});
+ if(still)return null;
+ return <motion.div className="scrollbar" style={{scaleX}} aria-hidden="true"/>;
+}
+
+// An image driven entirely by scroll position inside a clipping parent:
+//  · y   — drifts against the scroll, so it reads as sitting behind the page.
+//  · scale — enters slightly oversized and settles to true size as it reaches
+//    the middle of the viewport, then holds. An arrival, not a loop.
+// The .pimg class makes it 120% tall so neither move ever exposes an edge.
+export function ParallaxImg({src,alt,amount=7,zoom=1.1,className='',...rest}){
+ const still=useReducedMotion();
+ const ref=useRef(null);
+ const {scrollYProgress}=useScroll({target:ref,offset:['start end','end start']});
+ const y=useTransform(scrollYProgress,[0,1],[`-${amount}%`,`${amount}%`]);
+ const scale=useTransform(scrollYProgress,[0,.5,1],[zoom,1,1]);
+ if(still)return <img ref={ref} src={src} alt={alt} className={className} {...rest}/>;
+ return <motion.img ref={ref} src={src} alt={alt}
+  className={(className?className+' ':'')+'pimg'} style={{y,scale}} {...rest}/>;
 }
 
 export function Img({p}){

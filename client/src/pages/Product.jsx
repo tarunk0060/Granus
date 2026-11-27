@@ -1,5 +1,5 @@
 import {useParams,Link} from 'react-router-dom';import {useEffect,useState} from 'react';import {api} from '../api.js';import {Helmet} from '../seo.js';
-import {Img,Page,Reveal,Stagger,Item,useProducts} from '../components/Bits.jsx';import {STATIC_PRODUCTS,getProductImage} from '../data/products.js';import EnquiryForm from '../components/EnquiryForm.jsx';
+import {Page,Reveal,Stagger,Item,ParallaxImg,useProducts} from '../components/Bits.jsx';import {STATIC_PRODUCTS,getProductImage} from '../data/products.js';import EnquiryForm from '../components/EnquiryForm.jsx';
 import {AddToCartButton,ProductPrice} from '../components/Cart.jsx';
 export default function Product(){
  const {slug}=useParams();const [p,setP]=useState(null),[err,setErr]=useState('');const [all]=useProducts();
@@ -15,7 +15,7 @@ export default function Product(){
   {p.hindiName&&<p className="hiname">{p.hindiName}</p>}
   {p.tagline&&<p>{p.tagline}</p>}
   <div className="product-actions"><ProductPrice product={p}/><AddToCartButton product={p}/><a href="#enquire" className="btn gold product-enquire">Enquire Now</a></div>
- </Reveal><Reveal className="heroimg" delay={.12}><Img p={p}/></Reveal></div></section>
+ </Reveal><Reveal className="heroimg" delay={.12}><ParallaxImg src={getProductImage(p)} alt={p.name+' by Granus'} amount={6}/></Reveal></div></section>
 
  <section className="sec"><div className="wrap split"><Reveal><h2>About this product</h2><p>{p.description||'[Description to be confirmed by Granus]'}</p>
   {p.packaging&&<><h3>Packaging</h3><p>{p.packaging}</p></>}</Reveal>

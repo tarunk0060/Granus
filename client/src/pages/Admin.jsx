@@ -99,16 +99,49 @@ export default function Admin(){
   }catch(x){alert(x.message)}finally{setBusy(false)}
  }
 
- if(!tk)return <form className="form login" onSubmit={login}><h2>Granus Admin</h2><label>Email<input value={f.email} onChange={e=>setF({...f,email:e.target.value})}/></label>
-  <label>Password<input type="password" value={f.password} onChange={e=>setF({...f,password:e.target.value})}/></label><button className="btn">Log in</button>{err&&<p className="err">{err}</p>}</form>;
+ if(!tk)return <div className="admlogin">
+  <span className="admarch" aria-hidden="true"/>
+  <form className="form admcard" onSubmit={login}>
+   <div className="brand"><img className="brand-mark" src="/images/granus-logo.png" alt="" aria-hidden="true"/><span className="logo">GRANUS</span></div>
+   <span className="eyebrow">Staff only</span>
+   <h2>Sign in to <em>the panel.</em></h2>
+   <label>Email<input value={f.email} onChange={e=>setF({...f,email:e.target.value})}/></label>
+   <label>Password<input type="password" value={f.password} onChange={e=>setF({...f,password:e.target.value})}/></label>
+   <button className="btn">Log in</button>
+   {err&&<p className="err">{err}</p>}
+  </form>
+ </div>;
 
- return <div className="wrap sec"><div className="head"><h1>Admin</h1><button className="btn ghost" onClick={logout}>Log out</button></div>
- <h2>Enquiries ({enq.length})</h2><div className="scroll"><table className="specs"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Product</th><th>Message</th><th></th></tr></thead><tbody>
- {enq.map(e=><tr key={e._id}><td>{new Date(e.createdAt).toLocaleDateString()}</td><td>{e.name}</td><td>{e.email}<br/>{e.phone}</td><td>{e.product}</td><td>{e.message}</td>
- <td><button onClick={async()=>{await api('/admin/enquiries/'+e._id,{method:'DELETE',token:tk});load(tk)}}>Delete</button></td></tr>)}</tbody></table></div>
+ return <div className="admpage">
+ <header className="admbar"><div className="wrap admbar-in">
+  <div className="brand"><img className="brand-mark" src="/images/granus-logo.png" alt="" aria-hidden="true"/>
+   <span className="logo">GRANUS</span><span className="admtag">Admin</span></div>
+  <div className="row sm"><a className="link" href="/">View site →</a>
+   <button className="btn sm ghost" onClick={logout}>Log out</button></div>
+ </div></header>
 
- <div className="head"><h2>Products ({ps.length})</h2><div className="row sm">{msg&&<span className="ok">{msg}</span>}
-  <button className="btn sm" disabled={!!open||!!draft} onClick={()=>{setDraft({...BLANK});setMsg('')}}>+ Add product</button></div></div>
+ <div className="wrap sec admmain">
+ <div className="admintro">
+  <div><span className="eyebrow">Control room</span><h1>Manage <em>the catalogue.</em></h1></div>
+  <div className="stats">
+   <div className="stat"><b>{enq.length}</b><span>Enquiries</span></div>
+   <div className="stat"><b>{ps.length}</b><span>Products</span></div>
+  </div>
+ </div>
+
+ <section className="admsec">
+  <div className="head"><div><span className="eyebrow">Inbox</span><h2>Enquiries</h2></div></div>
+  {enq.length===0
+   ?<p className="empty">No enquiries yet.</p>
+   :<div className="scroll admtable"><table className="specs"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Product</th><th>Message</th><th/></tr></thead><tbody>
+    {enq.map(e=><tr key={e._id}><td>{new Date(e.createdAt).toLocaleDateString()}</td><td>{e.name}</td><td>{e.email}<br/>{e.phone}</td><td>{e.product}</td><td>{e.message}</td>
+    <td><button type="button" className="btn sm ghost" onClick={async()=>{await api('/admin/enquiries/'+e._id,{method:'DELETE',token:tk});load(tk)}}>Delete</button></td></tr>)}</tbody></table></div>}
+ </section>
+
+ <section className="admsec">
+ <div className="head"><div><span className="eyebrow">Catalogue</span><h2>Products</h2></div>
+  <div className="row sm">{msg&&<span className="ok">{msg}</span>}
+   <button className="btn sm" disabled={!!open||!!draft} onClick={()=>{setDraft({...BLANK});setMsg('')}}>+ Add product</button></div></div>
 
  <div className="pgrid">
   {draft&&<article className="pcard editing">
@@ -144,5 +177,7 @@ export default function Admin(){
       </div>
      </div>}
   </article>;
- })}</div></div>;
+ })}</div>
+ </section>
+ </div></div>;
 }

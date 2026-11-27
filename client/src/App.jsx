@@ -5,7 +5,7 @@ import {AnimatePresence} from 'framer-motion';
 import Home from './pages/Home.jsx';import Product from './pages/Product.jsx';import More from './pages/More.jsx';
 import About from './pages/About.jsx';import Contact from './pages/Contact.jsx';import Admin from './pages/Admin.jsx';
 import {CartPanel,useCart} from './components/Cart.jsx';
-import {Page} from './components/Bits.jsx';
+import {Page,ScrollProgress} from './components/Bits.jsx';
 const links=[['/','Home'],['/about','About Us'],['/products/black-mustard-oil','Black Mustard Oil'],['/products/yellow-mustard-oil','Yellow Mustard Oil'],['/explore-more-products','Explore More'],['/contact','Contact Us']];
 export default function App(){
  const [open,setOpen]=useState(false);const location=useLocation(),{pathname}=location;const {count,setIsOpen}=useCart();
@@ -13,6 +13,7 @@ export default function App(){
  useEffect(()=>{setOpen(false)},[pathname]);
  if(pathname.startsWith('/admin'))return <Routes><Route path="/admin" element={<Admin/>}/></Routes>;
  return <>
+  <ScrollProgress/>
   <header className="nav"><div className="wrap navin">
    <Link to="/" className="brand" aria-label="Granus home"><img className="brand-mark" src="/images/granus-logo.png" alt="" aria-hidden="true"/><span className="logo">GRANUS</span></Link>
    <nav className={open?'open':''}>{links.map(([to,l])=><NavLink key={to} to={to} end={to==='/'}>{l}</NavLink>)}
