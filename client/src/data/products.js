@@ -21,6 +21,10 @@ const PRODUCT_IMAGES={
 // asset for this slug, then to whatever URL the record carries.
 export const getProductImage=p=>(/\/uploads\//.test(p?.image||'')?p.image:'')||PRODUCT_IMAGES[p?.slug]||p?.image||'';
 export const getProductPrice=p=>{
+ if(p?.price!=null&&p.price!==''){
+  const unit=p.packSize&&p.packUnit?`${p.packSize} ${p.packUnit}`:'';
+  return {amount:Number(p.price),unit};
+ }
  const oil=p?.slug==='black-mustard-oil'||p?.slug==='yellow-mustard-oil';
  return {amount:oil?199:99,unit:oil?'1 L':'500 g'};
 };

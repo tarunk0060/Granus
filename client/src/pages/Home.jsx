@@ -4,6 +4,7 @@ import {Leaf,Droplets,Sun,Tag,Sprout,Flower2,Wheat,Milk,ArrowLeft,ArrowRight} fr
 import {Helmet} from '../seo.js';
 import {Page,Reveal,Stagger,Item,ParallaxImg,useProducts} from '../components/Bits.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
+import BulkBuy from '../components/BulkBuy.jsx';
 import {getProductImage,getProductPrice} from '../data/products.js';
 import {AddToCartButton,ProductPrice,useCart} from '../components/Cart.jsx';
 
@@ -111,7 +112,7 @@ function Hero(){
  const slide=k=>'pslide'+(k===i?' on':'')+(k===2?' night':'');
  const label=['Slide 1: field to flask','Slide 2: cook like home','Slide 3: black mustard oil'];
 
- return <section className={'phero'+(i===2?' is-dark':'')} aria-roledescription="carousel" aria-label="Featured">
+ return <section className={'phero'+(i===2?' is-dark':'')+(i===1?' is-brown':'')} aria-roledescription="carousel" aria-label="Featured">
 
   {/* ── Slide 1 · field panorama ─────────────────────────────────────── */}
   <div className={slide(0)} role="group" aria-roledescription="slide" aria-label={label[0]}>
@@ -186,10 +187,6 @@ function Hero(){
 
   {/* ── Pager ────────────────────────────────────────────────────────── */}
   <div className="pnav">
-   <span className="pcount" aria-live="polite">{pad2(i+1)} / {pad2(HERO_COUNT)}</span>
-   <span className="pbars">{[0,1,2].map(k=>
-    <button key={k} type="button" className={'pbar'+(k===i?' on':'')} aria-label={'Show slide '+(k+1)}
-     aria-current={k===i?'true':undefined} onClick={()=>go(k)}/>)}</span>
    <button type="button" className="parrow" aria-label="Previous slide" onClick={()=>go(i-1)}><ArrowLeft size={18} strokeWidth={1.5}/></button>
    <button type="button" className="parrow" aria-label="Next slide" onClick={()=>go(i+1)}><ArrowRight size={18} strokeWidth={1.5}/></button>
   </div>
@@ -295,11 +292,15 @@ export default function Home(){
   <Link to="/products/black-mustard-oil" className="btn">Shop GRANUS — ₹199 / 1L →</Link>
  </div></Reveal></div></section>
 
- {/* ── Enquiry ──────────────────────────────────────────────────────── */}
- <section className="sec"><div className="wrap split">
-  <Reveal><span className="eyebrow">Get in touch</span><h2>Enquire about <em>our products.</em></h2>
-   <p>Share your requirement and our team will respond.</p></Reveal>
-  <Reveal delay={.12}><EnquiryForm/></Reveal>
+ {/* ── Orders: bulk order (left) and enquiry (right) ─────────────────── */}
+ <section className="sec orders"><div className="wrap ordergrid">
+  <BulkBuy products={ps}/>
+  <div className="ocol">
+   <span className="eyebrow">Get in touch</span>
+   <h2>Enquire about <em>our products.</em></h2>
+   <p>Share your requirement and our team will respond.</p>
+   <EnquiryForm/>
+  </div>
  </div></section>
 
  </Page>;

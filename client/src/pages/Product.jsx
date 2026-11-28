@@ -15,7 +15,7 @@ export default function Product(){
   {p.hindiName&&<p className="hiname">{p.hindiName}</p>}
   {p.tagline&&<p>{p.tagline}</p>}
   <div className="product-actions"><ProductPrice product={p}/><AddToCartButton product={p}/><a href="#enquire" className="btn gold product-enquire">Enquire Now</a></div>
- </Reveal><Reveal className="heroimg" delay={.12}><ParallaxImg src={getProductImage(p)} alt={p.name+' by Granus'} amount={6}/></Reveal></div></section>
+ </Reveal><Reveal className="heroimg plain" delay={.12}><img src={getProductImage(p)} alt={p.name+' by Granus'}/></Reveal></div></section>
 
  <section className="sec"><div className="wrap split"><Reveal><h2>About this product</h2><p>{p.description||'[Description to be confirmed by Granus]'}</p>
   {p.packaging&&<><h3>Packaging</h3><p>{p.packaging}</p></>}</Reveal>

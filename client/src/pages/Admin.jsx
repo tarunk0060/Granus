@@ -1,8 +1,9 @@
 import {useState,useEffect,useRef} from 'react';import {Trash2} from 'lucide-react';import {api} from '../api.js';
 
-const FIELDS=[['name','Name'],['hindiName','Hindi name'],['industry','Industry'],['tagline','Tagline'],['packaging','Packaging']];
-const SAVED=['name','hindiName','industry','tagline','packaging','description','image'];
-const BLANK={name:'',hindiName:'',industry:'',tagline:'',packaging:'',description:'',image:''};
+const FIELDS=[['name','Name'],['hindiName','Hindi name'],['tagline','Tagline']];
+const SAVED=['name','hindiName','tagline','description','image','price','packSize','packUnit'];
+const BLANK={name:'',hindiName:'',tagline:'',description:'',image:'',price:'',packSize:'',packUnit:'g'};
+const UNITS=['g','kg','ml','L'];
 const show=v=>(v&&String(v).trim())||'—';
 const pick=o=>SAVED.reduce((a,k)=>(a[k]=o[k]||'',a),{});
 const slugify=s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -54,6 +55,14 @@ function Editor({p,token,set}){
   <ImageField value={p.image} token={token} onChange={v=>set('image',v)}/>
   {FIELDS.map(([k,label])=><label key={k}>{label}{k==='name'&&<span className="req"> *</span>}
    <input value={p[k]||''} onChange={e=>set(k,e.target.value)}/></label>)}
+  <label>Price (₹) <span className="req">*</span>
+   <input type="number" min="0" step="1" value={p.price||''} onChange={e=>set('price',e.target.value)}/></label>
+  <div className="pack-row">
+   <label>Pack size <span className="req">*</span>
+    <input type="number" min="0" step="any" value={p.packSize||''} onChange={e=>set('packSize',e.target.value)}/></label>
+   <label>Pack unit <span className="req">*</span>
+    <select value={p.packUnit||'g'} onChange={e=>set('packUnit',e.target.value)}>{UNITS.map(u=><option key={u}>{u}</option>)}</select></label>
+  </div>
   <label>Description<textarea rows="4" value={p.description||''} onChange={e=>set('description',e.target.value)}/></label>
  </div>;
 }
@@ -83,6 +92,9 @@ export default function Admin(){
  async function create(){
   const name=String(draft.name||'').trim();
   if(!name)return alert('Name is required');
+  if(!(Number(draft.price)>0))return alert('Enter the price');
+  if(!(Number(draft.packSize)>0))return alert('Enter the pack size (e.g. 500 for 500 g, or 1 for 1 L)');
+  if(!UNITS.includes(draft.packUnit))return alert('Choose the pack unit (g, kg, ml or L)');
   setBusy(true);
   try{
    const body={...pick(draft),name,slug:slugify(name)||'product-'+Date.now(),order:(ps.reduce((m,p)=>Math.max(m,p.order||0),0))+1,featured:false};
@@ -170,9 +182,8 @@ export default function Admin(){
     :<div className="prow">
       <Thumb src={p.image}/>
       <div className="pinfo">
-       <p><b>Industry</b> {show(p.industry)}</p>
        <p><b>Tagline</b> {show(p.tagline)}</p>
-       <p><b>Packaging</b> {show(p.packaging)}</p>
+       <p><b>Price</b> {p.price?`₹${p.price} / ${p.packSize||''} ${p.packUnit||''}`:'—'}</p>
        <p><b>Description</b> {show(p.description)}</p>
       </div>
      </div>}

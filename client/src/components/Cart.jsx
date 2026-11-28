@@ -24,13 +24,13 @@ export function CartProvider({children}){
   try{window.localStorage.setItem(STORAGE_KEY,JSON.stringify(items))}
   catch(error){console.error('Unable to save cart to local storage:',error)}
  },[items]);
- const addItem=product=>{
+ const addItem=(product,quantity=1)=>{
   const {amount,unit}=getProductPrice(product);
   setItems(current=>{
    const existing=current.find(item=>item.slug===product.slug);
    return existing
-    ?current.map(item=>item.slug===product.slug?{...item,quantity:item.quantity+1}:item)
-    :[...current,{slug:product.slug,name:product.name,price:amount,unit,quantity:1}];
+    ?current.map(item=>item.slug===product.slug?{...item,quantity:item.quantity+quantity}:item)
+    :[...current,{slug:product.slug,name:product.name,price:amount,unit,quantity}];
   });
   setIsOpen(true);
  };
