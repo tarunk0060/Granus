@@ -42,6 +42,9 @@ h1 em,h2 em,h3 em,.i{font-style:italic;color:var(--mustard)}
 .c{text-align:center}.c p{margin-left:auto;margin-right:auto}
 .sec{padding:var(--sp) 0}
 .sec.fit{padding:clamp(44px,6vh,86px) 0}
+/* Who-we-are sits between two already-padded blocks, so it carries less of
+   its own: a little under half the normal rhythm, and less below than above. */
+.sec.tight{padding:clamp(26px,3.2vw,48px) 0 clamp(16px,2vw,30px)}
 main>div>section:first-child{padding-top:clamp(28px,3vw,44px)}
 .cream{background:var(--cream)}
 .beige{background:var(--parchment)}
@@ -95,25 +98,143 @@ nav a:not(.btn).active::after{content:"";display:block;width:5px;height:5px;bord
 .cart-toggle{display:inline-flex;align-items:center;gap:8px}
 .cart-toggle b{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:50%;background:var(--mustard);color:var(--ink);font-size:.7rem;font-weight:700}
 
-/* ── Home · hero ──────────────────────────────────────────────────────── */
-.hero2{padding:clamp(24px,3vw,46px) 0 clamp(50px,6vw,84px)}
-.hero2in{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(36px,5vw,72px);align-items:center}
-.hero2 h1{max-width:11ch}
-.hero2 p{max-width:42ch;color:var(--stone)}
-.hero2 .row{margin-top:30px}
-.statrow{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:clamp(22px,3.4vw,52px);margin-top:clamp(40px,5vw,66px)}
-.statrow b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:1.3rem;color:var(--olive)}
-.statrow span{font-size:.72rem;color:var(--stone)}
-.hero2art{position:relative}
-.hero2art::before{content:"";position:absolute;inset:-12% -6% 4%;border-radius:50%;
- background:radial-gradient(60% 55% at 52% 45%,var(--hay),var(--wheat) 55%,transparent 72%)}
+/* ── Home · field panorama hero ───────────────────────────────────────── */
+/* One coordinate space. Every layer is a direct child stretched over the
+   section, and everything inside is placed as a % of that same box — so the
+   landscape, the dotted path, the markers and the bottles stay registered to
+   each other at any width, and when max-height squashes the box they all
+   squash together. Anything that must stay round is sized from the width and
+   given aspect-ratio:1, so it never turns into an ellipse. */
+.phero{position:relative;overflow:hidden;width:100%;
+ height:clamp(560px,66.67vw,1010px);--dot:clamp(46px,4.4vw,96px);
+ background:linear-gradient(var(--cream),#F6EFD9 30%,#F2E9CE)}
+/* The generic first-section padding would inset the padding box and drag every
+   absolutely-placed layer down with it, so the panorama opts out. Outranks
+   `main>div>section:first-child` on specificity rather than source order. */
+main>div>section.phero:first-child{padding-top:0}
+/* Slides crossfade in the same box. Inactive ones are hidden, which also takes
+   their links and buttons out of the tab order. */
+.pslide{position:absolute;inset:0;opacity:0;visibility:hidden;
+ transition:opacity .9s cubic-bezier(.22,.68,0,1),visibility 0s .9s}
+.pslide.on{opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,.68,0,1),visibility 0s 0s}
+.pslide>*{position:absolute;inset:0}
+.pslide.on .pheroin{animation:pin 1s cubic-bezier(.22,.68,0,1) .15s both}
+@keyframes pin{from{opacity:0;transform:translateY(16px)}}
+.pscene{position:absolute;inset:0;container-type:size;overflow:hidden}
+/* 3:2 stage, sized to cover the slide the way object-fit:cover would. */
+.pstage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:max(100cqw,calc(100cqh * 1.5));height:max(calc(100cqw / 1.5),100cqh)}
+.pframe{position:absolute;inset:0}
+.pframe .pscene-art{position:absolute;inset:0;width:100%;height:100%}
+.pframe .pbot{position:absolute;left:var(--l);bottom:var(--b);height:var(--h);width:auto}
+/* Copy in the frame: one frame unit (--fu) = 1/2160 of the stage width. Positions
+   and sizes are read off the mock, so the text lands where the mock puts it. */
+@media(min-width:861px){
+ .pstage{--fu:calc(max(100cqw,calc(100cqh * 1.5)) / 2160)}
+ .pstage .pheroin{position:absolute;left:calc(var(--fu)*180);top:calc(var(--fu)*273);
+  width:calc(var(--fu)*680);max-width:none;margin:0;padding:0;z-index:2}
+ .pstage .eyebrow{font-size:calc(var(--fu)*18);margin-bottom:calc(var(--fu)*13)}
+ .pstage h1{font-size:calc(var(--fu)*132);line-height:.87;margin:0;max-width:none}
+ .pstage p{font-size:calc(var(--fu)*23);line-height:calc(var(--fu)*40);max-width:calc(var(--fu)*680);margin:calc(var(--fu)*51) 0 0}
+ .pstage .row{margin:calc(var(--fu)*50) 0 0;gap:calc(var(--fu)*19)}
+ .pstage .btn{height:calc(var(--fu)*74);padding:0 calc(var(--fu)*30);font-size:calc(var(--fu)*21);margin:0}
+ .pslide.night .pstage .pheroin{top:calc(var(--fu)*303)}
+ .pslide.night .pstage p{margin-top:calc(var(--fu)*58)}
+ .pslide.night .pstage .row{margin-top:calc(var(--fu)*49)}
+}
+.pslide.night{background:#1B2417}
+
+/* Dark slide: cream copy, bright mustard accent, bright primary button. */
+.pslide.night h1{color:var(--cream)}
+.pslide.night h1 em{color:var(--bright)}
+.pslide.night .eyebrow{color:var(--sage)}
+.pslide.night p{color:rgba(242,237,225,.8)}
+.pslide.night .btn{background:var(--bright);border-color:var(--bright);color:var(--ink)}
+.pslide.night .btn:hover{background:var(--cream);border-color:var(--cream)}
+.pslide.night .btn.ghost{background:transparent;color:var(--cream);border-color:rgba(242,237,225,.4)}
+.pslide.night .btn.ghost:hover{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+
+/* Pager: count, progress bars, prev / next. Sits on the copy's left edge. */
+.pnav{position:absolute;left:clamp(20px,3vw,56px);bottom:clamp(20px,4.5vh,48px);
+ z-index:3;display:flex;align-items:center;gap:14px;color:var(--stone)}
+.pcount{min-width:4.4em;font-size:.82rem;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.pbars{display:flex;align-items:center;gap:10px}
+.pbar{width:34px;height:2px;padding:0;border:0;border-radius:2px;background:currentColor;opacity:.28;cursor:pointer}
+.pbar.on{width:72px;opacity:1}
+.parrow{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;
+ border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;
+ transition:background .25s,color .25s,border-color .25s}
+.parrow:hover{background:var(--olive);border-color:var(--olive);color:var(--cream)}
+.pbar:focus-visible,.parrow:focus-visible{outline:2px solid var(--mustard);outline-offset:3px}
+.phero.is-dark .pnav{color:var(--cream)}
+.phero.is-dark .parrow:hover{background:var(--bright);border-color:var(--bright);color:var(--ink)}
+
+/* Sky */
+.psun{position:absolute;left:62%;top:36%;width:20.8%;aspect-ratio:1;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,#F5E09C,#F1D884 64%,#EFD076)}
+.psun::after{content:"";position:absolute;inset:-9%;border-radius:50%;
+ border:1px solid rgba(199,164,67,.45)}
+.pbird{position:absolute;left:var(--x);top:var(--y);width:28px;height:10px;
+ transform:translate(-50%,-50%) scale(var(--s));
+ fill:none;stroke:rgba(74,84,52,.45);stroke-width:1.5;stroke-linecap:round}
+
+/* Land. The hills stretch with the box on purpose — organic bands read fine
+   distorted, and stretching is what keeps them aligned with everything else. */
+.phills{width:100%;height:100%}
+.phills .hA{fill:#B3C095}
+.phills .hB{fill:#9DAE7C}
+.phills .hC{fill:#E9CE6E}
+.phills .hD{fill:#E3C154}
+.phills .hE{fill:#DCB644}
+.phills .hF{fill:none;stroke:rgba(140,116,38,.13);stroke-width:2.5}
+.ptree{position:absolute;left:var(--x);top:var(--y);width:40px;height:56px;
+ transform:translate(-50%,-100%) scale(var(--s));transform-origin:50% 100%;
+ fill:var(--moss)}
+.ptree .trunk{stroke:var(--moss);stroke-width:3.4;stroke-linecap:round}
+.pspeck{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);
+ border-radius:50%;background:var(--stem);opacity:var(--o)}
+.pspeck.g{background:var(--moss)}
+
+/* The dotted journey line. non-scaling-stroke keeps the dots round and evenly
+   spaced even though the viewBox itself is stretched out of square. */
+.ppath{width:100%;height:100%}
+.ppath polyline{fill:none;stroke:var(--paper);stroke-width:5;
+ stroke-linecap:round;stroke-dasharray:0 13}
+
+/* Bottles sized by height, so they scale with the box rather than overflow it. */
+.pbottle{position:absolute;width:auto}
+.pbottle.py{right:12%;bottom:13.4%;height:42%}
+.pbottle.pb{right:4.4%;bottom:13.2%;height:39.1%}
+
+/* Step markers. The dot's centre lands exactly on [x,y]; the label flows below. */
+.pnodes{margin:0;padding:0;list-style:none}
+.jnode{position:absolute;left:var(--x);top:var(--y);
+ transform:translate(-50%,calc(var(--dot) / -2));
+ display:flex;flex-direction:column;align-items:center}
+.jdot{position:relative;width:var(--dot);height:var(--dot);border-radius:50%;
+ background:var(--paper);color:var(--olive);display:grid;place-items:center;
+ box-shadow:0 6px 18px rgba(43,46,32,.12)}
+.jdot .jicon{width:42%;height:42%}
+.jdot b{position:absolute;top:-1%;right:-1%;width:34%;height:34%;border-radius:50%;
+ background:var(--ink);color:var(--cream);display:grid;place-items:center;
+ font-family:Manrope,sans-serif;font-size:clamp(.5rem,.95vw,.76rem);font-weight:600}
+.jlabel{margin-top:9px;padding:5px 13px;border-radius:999px;background:var(--paper);
+ color:var(--olive);font-size:clamp(.58rem,.92vw,.78rem);font-weight:600;
+ white-space:nowrap;box-shadow:0 3px 12px rgba(43,46,32,.1)}
+
+/* Copy sits in the sky at the top left; bottom:auto so the block only covers
+   its own text and never swallows clicks lower down the scene. */
+.wrap.pheroin{bottom:auto;padding-top:clamp(22px,4.4vh,74px)}
+/* Copy sits above the scene art, which is painted after it in the DOM. */
+.pslide .pheroin{z-index:2}
+.phero h1{max-width:13ch}
+.phero h1 em{display:block}
+.phero p{max-width:44ch;color:var(--stone)}
+.phero .btn{margin-top:14px}
+
 .archimg{position:relative;border-radius:var(--arch);overflow:hidden;aspect-ratio:1/1.08}
 .archimg img{width:100%;height:100%;object-fit:cover}
-/* Hero shot is landscape in a portrait arch: bias the crop right, where the
-   bottle, carton and flowers sit, rather than onto the empty wall at left. */
-.hero2art .archimg img{object-position:100% center}
-.inset{position:absolute;left:4%;bottom:-6%;width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid var(--cream)}
-.inset img{width:100%;height:100%;object-fit:cover}
 
 /* ── Home · intro ─────────────────────────────────────────────────────── */
 .intro{display:grid;grid-template-columns:.42fr 1fr;gap:clamp(28px,5vw,64px);align-items:start}
@@ -463,11 +584,33 @@ footer h4{color:var(--moss);margin:0 0 14px;font-family:Manrope,sans-serif;font-
  .admbar-in{padding-left:16px}
  .admtag{margin-left:8px}}
 @media(max-width:860px){
- .hero2in,.heroin,.split,.intro,.story,.duo,.inout,.fgrid{grid-template-columns:1fr}
+ .heroin,.split,.intro,.story,.duo,.inout,.fgrid{grid-template-columns:1fr}
  .duoside.l,.duoside.r{max-width:none}
  .benefits,.numcards,.quotes,.photorow{grid-template-columns:1fr}
  .photorow .photo:last-child{display:flex}
- .statrow,.steps{grid-template-columns:repeat(2,auto);gap:22px}
+ .steps{grid-template-columns:repeat(2,auto);gap:22px}
+ /* Panorama unstacks: copy, then the bottles, then the steps as a plain grid
+    over the field. The scene still fills the section behind all of it. */
+ .phero{height:auto;padding-bottom:26px;--dot:46px}
+ .pslide{position:relative;inset:auto;display:none;flex-direction:column}
+ .pslide.on{display:flex}
+ .pslide>*{position:static;inset:auto}
+ .pslide>.pherobg{position:absolute;inset:0}
+ .pslide .pscene{position:relative;inset:auto;order:2;height:auto;margin:6px -20px 0;container-type:normal}
+ .pstage{position:relative;left:auto;top:auto;transform:none;width:100%;height:auto;display:flex;flex-direction:column}
+ .pframe{position:relative;order:2}
+ .pframe .pscene-art{position:relative;display:block;width:100%;height:auto}
+ .pstage .pheroin{order:1;position:static;width:auto;margin:0;padding:16px 0 0;top:auto;left:auto}
+ .pnav{position:relative;left:auto;bottom:auto;margin:18px 20px 0}
+ .ppath{display:none}
+ .pslide .pheroin{order:1;padding-top:16px}
+ .phero h1{max-width:none}
+ .pbottles{order:2;position:relative;height:clamp(200px,52vw,290px);margin:20px 0 6px}
+ .pbottle.py{right:50%;bottom:3%;height:92%}
+ .pbottle.pb{right:28%;bottom:3%;height:86%}
+ .pnodes{order:3;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 20px}
+ .jnode{position:static;transform:none;flex-direction:row;justify-content:flex-start;gap:10px}
+ .jlabel{margin-top:0}
  .rev .imgbox,.flip .heroimg{order:0}
  .wrap{padding:0 20px}
  .nav .navin{padding-left:18px}

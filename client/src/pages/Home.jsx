@@ -1,12 +1,39 @@
+import {useState,useEffect} from 'react';
 import {Link} from 'react-router-dom';
-import {Leaf,Droplets,Sun,Tag} from 'lucide-react';
+import {Leaf,Droplets,Sun,Tag,Sprout,Flower2,Wheat,Milk,ArrowLeft,ArrowRight} from 'lucide-react';
 import {Helmet} from '../seo.js';
 import {Page,Reveal,Stagger,Item,ParallaxImg,useProducts} from '../components/Bits.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
-import {getProductImage} from '../data/products.js';
+import {getProductImage,getProductPrice} from '../data/products.js';
 import {AddToCartButton,ProductPrice,useCart} from '../components/Cart.jsx';
 
-const CALENDAR=[['Oct','Sown'],['Feb','In bloom'],['Mar','Harvested'],['Year-round','Pressed fresh']];
+// ── Hero panorama data ───────────────────────────────────────────────────
+// Everything in the hero is placed as a percentage of the section box, so the
+// landscape, the dotted path, the step markers and the bottles stay locked to
+// one another whatever the viewport does. [x%, y%] throughout.
+const JOURNEY=[
+ [17.4,83.3,'Sown',Sprout],
+ [29.2,77.6,'In bloom',Flower2],
+ [41.0,82.3,'Harvested',Wheat],
+ [52.8,75.0,'Sun-dried',Sun],
+ [64.3,79.0,'Cold-pressed',Droplets],
+ [75.3,71.9,'Bottled',Milk],
+];
+// The line runs marker to marker, then carries on off behind the bottles.
+const JPATH=JOURNEY.map(([x,y])=>x+','+y).join(' ')+' 81.4,68.2';
+// Trees stand on the ridge lines: [x%, y% of the trunk base, scale].
+const TREES=[[13.9,54.9,.82],[38.9,56.9,.86],[42.8,55.6,1],[47.7,52.4,.74],
+ [56.9,50.3,.92],[68.5,55.6,.8],[78.7,54.9,.76],[94.7,55.6,.88]];
+const BIRDS=[[31.9,19.8,1],[33.8,22.1,.8],[61.3,24.7,.9],[69.7,29.7,.75]];
+// Faint furrow lines combed across the field, in the hills' own 2160x1440 space.
+const FURROWS=['M0,1046 C520,1018 1180,1066 2160,1030','M0,1128 C560,1100 1240,1148 2160,1112',
+ 'M0,1214 C600,1186 1300,1234 2160,1198','M0,1300 C640,1272 1360,1320 2160,1284',
+ 'M0,1384 C680,1356 1420,1404 2160,1368'];
+// Seed grains scattered over the field. A fixed seed keeps the scatter
+// identical on every render, so it never flickers between hydrations.
+const SPECKS=(()=>{let s=20240417;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ return Array.from({length:94},()=>({x:r()*100,y:57+r()*42,d:2.4+r()*5,o:.16+r()*.42,g:r()>.56}))})();
+const V=(x,y,sc)=>({'--x':x+'%','--y':y+'%','--s':sc});
 const BENEFITS=[
  [Leaf,'Cold-pressed','Gentle extraction under 40°C protects natural nutrients.'],
  [Droplets,'Omega-rich','Naturally high in omega-3 and heart-friendly MUFA.'],
@@ -54,33 +81,135 @@ function side(p){
  </>;
 }
 
+// Scene art, bottles and copy share one 2160×1440 frame (the mock's own size).
+// The stage covers its slide, so everything stays in the mock's proportions at any
+// width. On mobile the frame unstacks: copy above, art below.
+function Stage({scene,bottles,children}){
+ return <div className="pscene"><div className="pstage">
+  <div className="pframe">
+   <img className="pscene-art" src={scene} alt="" aria-hidden="true"/>
+   {bottles.map(([src,l,b,h])=><img key={src} className="pbot" src={src} alt="" style={{'--l':l,'--b':b,'--h':h}}/>)}
+  </div>
+  {children}
+ </div></div>;
+}
+
+// Hero carousel. Three slides crossfade in the same box; only the active one
+// is visible and focusable. Advances by itself every 5 seconds.
+const HERO_COUNT=3;
+const pad2=n=>String(n).padStart(2,'0');
+function Hero(){
+ const [i,setI]=useState(0);
+ const black=getProductPrice({slug:'black-mustard-oil'});
+ // Advances every 5s. The timer restarts whenever the slide changes, so a
+ // manual click still gives the new slide its full 5 seconds.
+ useEffect(()=>{
+  const t=setInterval(()=>setI(v=>(v+1)%HERO_COUNT),5000);
+  return ()=>clearInterval(t);
+ },[i]);
+ const go=k=>setI((k+HERO_COUNT)%HERO_COUNT);
+ const slide=k=>'pslide'+(k===i?' on':'')+(k===2?' night':'');
+ const label=['Slide 1: field to flask','Slide 2: cook like home','Slide 3: black mustard oil'];
+
+ return <section className={'phero'+(i===2?' is-dark':'')} aria-roledescription="carousel" aria-label="Featured">
+
+  {/* ── Slide 1 · field panorama ─────────────────────────────────────── */}
+  <div className={slide(0)} role="group" aria-roledescription="slide" aria-label={label[0]}>
+    <div className="pherobg" aria-hidden="true">
+     <span className="psun"/>
+     <svg className="phills" viewBox="0 0 2160 1440" preserveAspectRatio="none">
+      <path className="hA" d="M0,822 C300,792 520,702 900,742 C1250,778 1450,662 1760,692 C1960,712 2070,702 2160,714 L2160,1440 L0,1440Z"/>
+      <path className="hB" d="M0,906 C260,872 430,932 760,906 C1090,880 1280,952 1560,932 C1810,914 2000,882 2160,892 L2160,1440 L0,1440Z"/>
+      <path className="hC" d="M0,982 C320,942 560,1012 900,976 C1240,940 1470,1002 1760,976 C1950,958 2060,968 2160,962 L2160,1440 L0,1440Z"/>
+      <path className="hD" d="M0,1132 C400,1092 700,1152 1080,1116 C1460,1080 1760,1142 2160,1106 L2160,1440 L0,1440Z"/>
+      <path className="hE" d="M0,1302 C500,1272 1100,1322 1660,1292 C1900,1279 2050,1290 2160,1284 L2160,1440 L0,1440Z"/>
+      {FURROWS.map((d,i)=><path key={i} className="hF" d={d}/>)}
+     </svg>
+     {TREES.map(([x,y,sc],i)=><svg key={i} className="ptree" style={V(x,y,sc)} viewBox="0 0 40 56">
+      <path className="trunk" d="M20,56 L20,33"/><ellipse cx="20" cy="19" rx="16" ry="18"/></svg>)}
+     {BIRDS.map(([x,y,sc],i)=><svg key={i} className="pbird" style={V(x,y,sc)} viewBox="0 0 28 10">
+      <path d="M1.5,8 C5,1.5 9,1.5 13,7 C17,1.5 21,1.5 24.5,8"/></svg>)}
+     {SPECKS.map((k,i)=><span key={i} className={'pspeck'+(k.g?' g':'')}
+      style={{'--x':k.x+'%','--y':k.y+'%','--d':k.d.toFixed(1)+'px','--o':k.o.toFixed(2)}}/>)}
+    </div>
+
+    <svg className="ppath" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+     <polyline points={JPATH} vectorEffect="non-scaling-stroke"/>
+    </svg>
+
+    <div className="pbottles">
+     <img className="pbottle pb" src="/images/hero-bottle-black.png" alt="Granus cold-pressed black mustard oil"/>
+     <img className="pbottle py" src="/images/hero-bottle-yellow.png" alt="Granus cold-pressed yellow mustard oil"/>
+    </div>
+
+    <ol className="pnodes">
+     {JOURNEY.map(([x,y,label,Icon],i)=>
+      <li className="jnode" key={label} style={{'--x':x+'%','--y':y+'%'}}>
+       <span className="jdot"><Icon className="jicon" strokeWidth={1.5} aria-hidden="true"/><b>{i+1}</b></span>
+       <span className="jlabel">{label}</span>
+      </li>)}
+    </ol>
+
+    <div className="wrap pheroin">
+      <span className="eyebrow">From field to flask</span>
+      <h1>Six steps. <em>Nothing added.</em></h1>
+      <p>From the first seed in October to the last drop in the bottle — follow the journey of every litre.</p>
+      <Link to="/explore-more-products" className="btn">Explore the journey →</Link>
+    </div>
+   </div>
+
+  {/* ── Slide 2 · kitchen ────────────────────────────────────────────── */}
+  <div className={slide(1)} role="group" aria-roledescription="slide" aria-label={label[1]}>
+   <Stage scene="/images/slide-kitchen-scene.svg" bottles={[['/images/hero-bottle-yellow.png','51.39%','26.04%','29.17%'],['/images/hero-bottle-black.png','56.71%','26.04%','27.43%']]}>
+    <div className="wrap pheroin">
+     <span className="eyebrow">Cook like home</span>
+     <h1>The aroma of <em>a home kitchen.</em></h1>
+     <p>Real mustard oil smells like Sunday lunch, mother’s achaar and the first sizzle in the kadhai. Bring that back to your kitchen.</p>
+     <div className="row"><Link to="/explore-more-products" className="btn">Shop the oils →</Link>
+      <Link to="/about" className="btn ghost">Recipes</Link></div>
+    </div>
+   </Stage>
+  </div>
+
+  {/* ── Slide 3 · black oil, night ───────────────────────────────────── */}
+  <div className={slide(2)} role="group" aria-roledescription="slide" aria-label={label[2]}>
+   <Stage scene="/images/slide-night-scene.svg" bottles={[['/images/hero-bottle-black.png','64.72%','11.81%','53.82%'],['/images/hero-bottle-yellow.png','76.85%','11.67%','46.67%']]}>
+    <div className="wrap pheroin">
+     <span className="eyebrow">Black mustard oil</span>
+     <h1>Bold <em>by nature.</em></h1>
+     <p>Dark kaali sarson, slow-pressed for a deep amber oil with the sharp, pungent bite great achaar and fish curry need.</p>
+     <div className="row"><Link to="/explore-more-products" className="btn">Shop Black — ₹{black.amount} →</Link>
+      <Link to="/explore-more-products" className="btn ghost">Compare oils</Link></div>
+    </div>
+   </Stage>
+  </div>
+
+  {/* ── Pager ────────────────────────────────────────────────────────── */}
+  <div className="pnav">
+   <span className="pcount" aria-live="polite">{pad2(i+1)} / {pad2(HERO_COUNT)}</span>
+   <span className="pbars">{[0,1,2].map(k=>
+    <button key={k} type="button" className={'pbar'+(k===i?' on':'')} aria-label={'Show slide '+(k+1)}
+     aria-current={k===i?'true':undefined} onClick={()=>go(k)}/>)}</span>
+   <button type="button" className="parrow" aria-label="Previous slide" onClick={()=>go(i-1)}><ArrowLeft size={18} strokeWidth={1.5}/></button>
+   <button type="button" className="parrow" aria-label="Next slide" onClick={()=>go(i+1)}><ArrowRight size={18} strokeWidth={1.5}/></button>
+  </div>
+ </section>;
+}
+
 export default function Home(){
  const [ps]=useProducts();
  const black=ps.find(p=>p.slug==='black-mustard-oil'),yellow=ps.find(p=>p.slug==='yellow-mustard-oil');
- const oils=[yellow,black].filter(Boolean),more=ps.filter(p=>!p.featured);
+ const oils=[yellow,black].filter(Boolean);
  const {addItem}=useCart();
  Helmet('Granus | Cold-pressed black & yellow mustard oil','Naturally cold-pressed mustard oil — grown slow, pressed pure.');
 
  return <Page>
 
- {/* ── Hero ─────────────────────────────────────────────────────────── */}
- <section className="hero2"><div className="wrap hero2in">
-  <Reveal>
-   <span className="eyebrow">Cold-pressed mustard oil</span>
-   <h1>Grown slow. <em>Pressed pure.</em></h1>
-   <p>From flowering mustard fields to your table — oil that tastes of sunlight, soil and patience.</p>
-   <div className="row"><Link to="/explore-more-products" className="btn">Shop the oils →</Link>
-    <Link to="/about" className="btn ghost">Our origin</Link></div>
-   <div className="statrow">{CALENDAR.map(([k,v])=><div key={v}><b>{k}</b><span>{v}</span></div>)}</div>
-  </Reveal>
-  <Reveal className="hero2art" delay={.12}>
-   <div className="archimg"><ParallaxImg src="/images/yellow-mustard-oil-card.jpg" alt="Granus cold-pressed yellow mustard oil with seeds and carton" amount={6}/></div>
-   <div className="inset"><img src={getProductImage(more[1])||'/images/mustard-seeds.jpg'} alt="Mustard seeds"/></div>
-  </Reveal>
- </div></section>
+ {/* ── Hero · field carousel ─────────────────────────────────────────── */}
+ <Hero/>
 
  {/* ── Who we are ───────────────────────────────────────────────────── */}
- <section className="sec"><div className="wrap intro">
+ <section className="sec tight"><div className="wrap intro">
   <Reveal><span className="eyebrow">Who we are</span></Reveal>
   <Reveal className="col2" delay={.08}><h2>Nothing added. <em>Nothing taken away.</em></h2>
    <p>GRANUS is mustard oil in its most natural state. We press whole seeds slowly and gently, so the colour, aroma and goodness the plant gave us arrive in your kitchen untouched.</p></Reveal>
