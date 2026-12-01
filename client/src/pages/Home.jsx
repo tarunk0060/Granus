@@ -155,7 +155,7 @@ function Hero(){
       <span className="eyebrow">From field to flask</span>
       <h1>Six steps. <em>Nothing added.</em></h1>
       <p>From the first seed in October to the last drop in the bottle — follow the journey of every litre.</p>
-      <Link to="/explore-more-products" className="btn">Explore the journey →</Link>
+      <Link to="/about" className="btn">Explore the journey →</Link>
     </div>
    </div>
 
@@ -166,8 +166,7 @@ function Hero(){
      <span className="eyebrow">Cook like home</span>
      <h1>The aroma of <em>a home kitchen.</em></h1>
      <p>Real mustard oil smells like Sunday lunch, mother’s achaar and the first sizzle in the kadhai. Bring that back to your kitchen.</p>
-     <div className="row"><Link to="/explore-more-products" className="btn">Shop the oils →</Link>
-      <Link to="/about" className="btn ghost">Recipes</Link></div>
+     <div className="row"><a href="#oils" className="btn">Shop the oils →</a></div>
     </div>
    </Stage>
   </div>
@@ -179,8 +178,7 @@ function Hero(){
      <span className="eyebrow">Black mustard oil</span>
      <h1>Bold <em>by nature.</em></h1>
      <p>Dark kaali sarson, slow-pressed for a deep amber oil with the sharp, pungent bite great achaar and fish curry need.</p>
-     <div className="row"><Link to="/explore-more-products" className="btn">Shop Black — ₹{black.amount} →</Link>
-      <Link to="/explore-more-products" className="btn ghost">Compare oils</Link></div>
+     <div className="row"><Link to="/products/black-mustard-oil" className="btn">Shop Black — ₹{black.amount} →</Link></div>
     </div>
    </Stage>
   </div>
@@ -213,7 +211,7 @@ export default function Home(){
  </div></section>
 
  {/* ── The two oils ─────────────────────────────────────────────────── */}
- <section className="sec fit"><div className="wrap wide c">
+ <section className="sec fit" id="oils"><div className="wrap wide c">
   {/* The arch is a backdrop for the whole block, so it can run up behind the
       heading and out behind the inner edge of each column. It is first in the
       DOM, which is what puts it behind everything without any z-index. */}
