@@ -572,6 +572,14 @@ footer .copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
  .duoside.l,.duoside.r{align-items:flex-start;text-align:left;width:100%;max-width:340px}
  .duoside.l .points{align-items:flex-start}
  .duowrap h2{max-width:100%}
+ /* The full-height backdrop arch would sit behind the stacked text, so the
+    olive arch moves onto the bottle stage alone and the heading goes onto cream. */
+ .duobg{display:none}
+ .duostage{background:radial-gradient(118% 84% at 50% 26%,#5C6743,var(--olive) 70%);
+  border-radius:var(--arch);overflow:visible}
+ .duowrap h2{color:var(--olive)}
+ .duowrap h2 em{color:var(--mustard)}
+ .duowrap .eyebrow{color:var(--moss)}
  .nav .burger{display:block}
  .nav nav{display:none;position:absolute;top:84px;left:16px;right:16px;background:var(--cream);border:1px solid var(--line);border-radius:var(--r);
   flex-direction:column;align-items:flex-start;gap:18px;padding:24px 26px;box-shadow:0 20px 50px -30px rgba(43,46,32,.6)}
@@ -588,10 +596,27 @@ footer .copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
  .admbar-in{padding-left:16px}
  .admtag{margin-left:8px}}
 @media(max-width:860px){
- .heroin,.split,.intro,.story,.duo,.inout,.fgrid{grid-template-columns:1fr}
+ .heroin,.split,.intro,.story,.inout,.fgrid{grid-template-columns:1fr}
+ /* The two oils stay side by side on phones: Yellow left, Black right. */
+ .duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+ .duoside h3{font-size:1.35rem}
+ /* Black oil's column is right-aligned on phones, mirroring the desktop layout. */
+ .duoside.r{align-items:flex-end;text-align:right}
+ .duoside.r .points{align-items:stretch}
+ .duoside.r .points li{flex-direction:row-reverse;justify-content:flex-start;text-align:right}
+ .duoside .badge{font-size:.6rem;padding:5px 11px}
+ .duoside .points{font-size:.76rem;gap:6px}
+ .duoside .product-price strong{font-size:1.4rem}
+ .duoside .btn{font-size:.74rem;padding:12px 14px;width:100%}
+ .duoside .product-price span{font-size:.72rem}
  .duoside.l,.duoside.r{max-width:none}
- .benefits,.numcards,.quotes,.photorow{grid-template-columns:1fr}
+ .benefits,.numcards,.quotes{grid-template-columns:1fr}
+ /* The three photos sit side by side on phones, left to right. */
+ .photorow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
  .photorow .photo:last-child{display:flex}
+ .photo{padding:12px}
+ .photo .plabel{top:10px;left:12px;font-size:.5rem;letter-spacing:.12em}
+ .photo .cap{font-size:.8rem;line-height:1.2}
  .steps{grid-template-columns:repeat(2,auto);gap:22px}
  /* Panorama unstacks: copy, then the bottles, then the steps as a plain grid
     over the field. The scene still fills the section behind all of it. */
@@ -600,16 +625,43 @@ footer .copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
  .pslide.on{display:flex}
  .pslide>*{position:static;inset:auto}
  .pslide>.pherobg{position:absolute;inset:0}
- .pslide .pscene{position:relative;inset:auto;order:2;height:auto;margin:6px -20px 0;container-type:normal}
+ /* No negative sideways margin here: it widens the slide column past the screen and pushes the copy off the left edge. */
+ .pslide .pscene{position:relative;inset:auto;order:2;height:auto;margin:6px 0 0;container-type:normal}
  .pstage{position:relative;left:auto;top:auto;transform:none;width:100%;height:auto;display:flex;flex-direction:column}
  .pframe{position:relative;order:2}
+ /* Kitchen slide on phones, as in the mock: copy on cream, the kitchen scene across
+    the bottom (3:2 art at full width), and a feature bar overlapping the counter.
+    The scene is a pseudo-element of the copy's wrapper, so it moves with the copy. */
+ /* The bottles stay in the frame, which is laid over the same 3:2 box as the scene,
+    so they sit on the counter. The frame's own copy of the art is hidden. */
+ /* The scene and its bottle frame are both 160% of the screen, anchored to the right,
+    so the kitchen fills the width and the bottles keep their place on the counter. */
+ /* Kitchen (brown) and night (dark) slides share this poster layout. */
+ .phero.is-brown{--scene:url('/images/slide-kitchen-scene.svg')}
+ .phero.is-dark{--scene:url('/images/slide-night-scene.svg')}
+ .phero:is(.is-brown,.is-dark) .pframe{position:absolute;top:auto;left:auto;right:0;bottom:0;width:160%;height:auto;aspect-ratio:3/2;order:0}
+ .phero:is(.is-brown,.is-dark) .pframe .pscene-art{display:none}
+ .phero:is(.is-brown,.is-dark) .pslide .pstage{position:relative;isolation:isolate;padding-bottom:106.67%}
+ .phero:is(.is-brown,.is-dark) .pslide .pstage::before{content:"";position:absolute;left:auto;right:0;bottom:0;width:160%;
+  aspect-ratio:3/2;background:var(--scene) center/100% 100% no-repeat;z-index:0}
+ .phero:is(.is-brown,.is-dark) .pslide .pheroin{position:relative;z-index:1}
+ .pfeat{display:none}
+ .phero.is-brown .pslide .pfeat{order:3;position:relative;z-index:2;display:flex;justify-content:space-around;align-items:center;
+  gap:6px;margin:-44px 16px 0;padding:14px 8px;background:var(--cream);border-radius:18px;
+  box-shadow:0 14px 30px -18px rgba(43,46,32,.5)}
+ .phero.is-brown .pfeat div{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;color:var(--stone);line-height:1.2}
+ .phero.is-brown .pfeat b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:1rem;color:var(--olive)}
+ .phero.is-brown .pfeat svg{color:var(--olive);flex:none}
  .pframe .pscene-art{position:relative;display:block;width:100%;height:auto}
- .pstage .pheroin{order:1;position:static;width:auto;margin:0;padding:16px 0 0;top:auto;left:auto}
- .pnav{position:relative;left:auto;bottom:auto;margin:18px 20px 0}
+ .pstage .pheroin{order:1;position:static;width:auto;margin:0;padding:16px 20px 0;top:auto;left:auto}
+ .pnav{position:relative;left:auto;right:auto;bottom:auto;margin:18px 20px 0}
+ /* The pager now sits on the cream band under the art, not on the dark scene. */
+ .phero.is-dark .pnav,.phero.is-brown .pnav{color:var(--stone)}
+ .phero.is-dark .parrow:hover{background:var(--olive);border-color:var(--olive);color:var(--cream)}
  .ppath{display:none}
  .pslide .pheroin{order:1;padding-top:16px}
  .phero h1{max-width:none}
- .pbottles{order:2;position:relative;height:clamp(200px,52vw,290px);margin:20px 0 6px}
+ .pbottles{order:2;position:relative;height:clamp(300px,84vw,380px);margin:20px 0 6px}
  .pbottle.py{right:50%;bottom:3%;height:92%}
  .pbottle.pb{right:28%;bottom:3%;height:86%}
  .pnodes{order:3;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 20px}

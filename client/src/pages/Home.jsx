@@ -1,6 +1,6 @@
 import {useState,useEffect} from 'react';
 import {Link} from 'react-router-dom';
-import {Leaf,Droplets,Sun,Tag,Sprout,Flower2,Wheat,Milk,ArrowLeft,ArrowRight} from 'lucide-react';
+import {Leaf,Droplets,Sun,Tag,Sprout,Flower2,Wheat,Milk,ArrowLeft,ArrowRight,ShieldCheck,Truck} from 'lucide-react';
 import {Helmet} from '../seo.js';
 import {Page,Reveal,Stagger,Item,ParallaxImg,useProducts} from '../components/Bits.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
@@ -169,6 +169,12 @@ function Hero(){
      <div className="row"><a href="#oils" className="btn">Shop the oils →</a></div>
     </div>
    </Stage>
+   {/* Phone only (hidden on desktop by CSS): three promises over the counter. */}
+   <div className="pfeat" aria-hidden="true">
+    <div><Leaf size={22} strokeWidth={1.4}/><span><b>100%</b>Pure</span></div>
+    <div><ShieldCheck size={22} strokeWidth={1.4}/><span><b>Chemical</b>Free</span></div>
+    <div><Truck size={22} strokeWidth={1.4}/><span><b>Fast</b>Delivery</span></div>
+   </div>
   </div>
 
   {/* ── Slide 3 · black oil, night ───────────────────────────────────── */}
