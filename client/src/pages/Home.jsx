@@ -191,6 +191,7 @@ function Hero(){
 
   {/* ── Pager ────────────────────────────────────────────────────────── */}
   <div className="pnav">
+   <div className="pdots" aria-hidden="true">{[0,1,2].map(k=><span key={k} className={k===i?'on':''}/>)}</div>
    <button type="button" className="parrow" aria-label="Previous slide" onClick={()=>go(i-1)}><ArrowLeft size={18} strokeWidth={1.5}/></button>
    <button type="button" className="parrow" aria-label="Next slide" onClick={()=>go(i+1)}><ArrowRight size={18} strokeWidth={1.5}/></button>
   </div>

@@ -646,12 +646,24 @@ footer .copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   aspect-ratio:3/2;background:var(--scene) center/100% 100% no-repeat;z-index:0}
  .phero:is(.is-brown,.is-dark) .pslide .pheroin{position:relative;z-index:1}
  .pfeat{display:none}
- .phero.is-brown .pslide .pfeat{order:3;position:relative;z-index:2;display:flex;justify-content:space-around;align-items:center;
+ .phero.is-brown .pslide .pfeat{order:3;position:relative;z-index:2;display:none;justify-content:space-around;align-items:center;
   gap:6px;margin:-44px 16px 0;padding:14px 8px;background:var(--cream);border-radius:18px;
   box-shadow:0 14px 30px -18px rgba(43,46,32,.5)}
  .phero.is-brown .pfeat div{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;color:var(--stone);line-height:1.2}
  .phero.is-brown .pfeat b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:1rem;color:var(--olive)}
  .phero.is-brown .pfeat svg{color:var(--olive);flex:none}
+ /* Kitchen slide: copy on top, the scene across the bottom (the shared poster layout). */
+ /* Pager: progress dots on the left, arrows on the right (phones). */
+ .pdots{display:flex;align-items:center;gap:6px;margin-right:auto;color:inherit}
+ .pdots span{width:7px;height:7px;border-radius:99px;background:currentColor;opacity:.35;transition:width .3s,opacity .3s}
+ .pdots span.on{width:24px;opacity:1}
+ /* Field slide: the six steps run as one scrollable row of labelled markers. */
+ /* Positioned so the step row paints above the absolutely placed hills. */
+ .pnodes{position:relative;z-index:2;order:3;display:flex;gap:12px;margin:0;padding:6px 20px 40px;overflow-x:auto;scrollbar-width:none;list-style:none}
+ .pnodes::-webkit-scrollbar{display:none}
+ .jnode{flex:none;flex-direction:column;align-items:center;gap:8px}
+ .jdot{width:56px;height:56px}
+ .jlabel{margin-top:0;font-size:.72rem}
  .pframe .pscene-art{position:relative;display:block;width:100%;height:auto}
  .pstage .pheroin{order:1;position:static;width:auto;margin:0;padding:16px 20px 0;top:auto;left:auto}
  .pnav{position:relative;left:auto;right:auto;bottom:auto;margin:18px 20px 0}
@@ -664,8 +676,7 @@ footer .copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
  .pbottles{order:2;position:relative;height:clamp(300px,84vw,380px);margin:20px 0 6px}
  .pbottle.py{right:50%;bottom:3%;height:92%}
  .pbottle.pb{right:28%;bottom:3%;height:86%}
- .pnodes{order:3;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 20px}
- .jnode{position:static;transform:none;flex-direction:row;justify-content:flex-start;gap:10px}
+ .jnode{position:static;transform:none}
  .jlabel{margin-top:0}
  .rev .imgbox,.flip .heroimg{order:0}
  .wrap{padding:0 20px}
